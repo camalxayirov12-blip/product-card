@@ -1,14 +1,118 @@
-<header class="header">
-  <div class="logo">{{ companyName }}</div>
-  <nav class="nav">
-    <a href="#">Главная</a>
-    <a href="#">Услуги</a>
-    <a href="#">Контакты</a>
-  </nav>
-</header>
+@if (isLoading) {
+  <div class="loader-wrapper">
+    <div class="spinner"></div>
+    <p class="loader-text">Загрузка страницы...</p>
+  </div>
+} @else {
+  <div class="page-container">
+    <header class="header">
+      <div class="logo">
+        <h1>Product Card</h1>
+      </div>
 
-<section class="hero">
-  <h1>Добро пожаловать в {{ companyName }}</h1>
-  <p>Мы создаем лучшие веб-решения для вашего бизнеса.</p>
-  <button class="btn">Узнать больше</button>
-</section>
+      <div class="header-controls">
+        @if (showTimer) {
+          <div class="timer-widget">
+            <span class="widget-label">Текущая дата:</span>
+            <strong class="timer-value">{{ currentDateTime }}</strong>
+          </div>
+        } @else {
+          <div class="counter-widget">
+            <button
+              id="counter-decrement-button"
+              type="button"
+              class="counter-btn"
+              [disabled]="clickCount === 0"
+              (click)="decrementCounter()"
+            >
+              -
+            </button>
+            <span class="counter-value">{{ clickCount }}</span>
+            <button
+              id="counter-increment-button"
+              type="button"
+              class="counter-btn"
+              (click)="incrementCounter()"
+            >
+              +
+            </button>
+          </div>
+        }
+
+        <button
+          id="toggle-header-widget-button"
+          type="button"
+          class="toggle-btn"
+          (click)="toggleHeaderWidget()"
+        >
+          {{ showTimer ? 'Показать счетчик' : 'Показать таймер' }}
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="live-input-section">
+        <h2>Живой ввод текста</h2>
+        <div class="live-input-row">
+          <input
+            id="live-preview-input"
+            type="text"
+            class="form-input"
+            placeholder="Введите текст..."
+            [(ngModel)]="liveText"
+          />
+          <p class="live-output">
+            Вы ввели: <span>{{ liveText || 'пока пусто' }}</span>
+          </p>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h2>Добавить карточку</h2>
+        <div class="form-row">
+          <select
+            id="product-category-select"
+            class="form-select"
+            [(ngModel)]="selectedCategory"
+          >
+            <option value="" disabled selected>Выберите категорию</option>
+            @for (category of categories; track category) {
+              <option [value]="category">{{ category }}</option>
+            }
+          </select>
+
+          <input
+            id="product-title-input"
+            type="text"
+            class="form-input"
+            placeholder="Название карточки"
+            [(ngModel)]="productTitle"
+          />
+
+          <button
+            id="add-product-card-button"
+            type="button"
+            class="submit-btn"
+            [disabled]="isFormInvalid()"
+            (click)="addCard()"
+          >
+            Добавить
+          </button>
+        </div>
+      </section>
+
+      <section class="cards-section">
+        <h2>Список блоков</h2>
+        <div class="cards-grid">
+          @for (card of cards; track card.id) {
+            <article class="card-item">
+              <span class="card-badge">{{ card.category }}</span>
+              <h3 class="card-title">{{ card.title }}</h3>
+              <p class="card-description">{{ card.description }}</p>
+            </article>
+          }
+        </div>
+      </section>
+    </main>
+  </div>
+}
